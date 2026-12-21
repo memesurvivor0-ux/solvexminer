@@ -171,12 +171,18 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
     <div id="root"></div>
   <button id="pwa-install" type="button" hidden style="position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9999;border:0;border-radius:12px;padding:12px 18px;font:600 14px system-ui,sans-serif;color:#fff;background:linear-gradient(90deg,#7C3AED,#0891B2);cursor:pointer">Install App</button>
 <script>
-(function(){var b=document.getElementById('pwa-install'),p=null;
+(function(){var b=document.getElementById('pwa-install'),p=null,c=window.SOLVEX_CONFIG;
+var on=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function rec(){try{if(localStorage.getItem('solvex_install_saved'))return;
+var id=localStorage.getItem('solvex_install_id')||crypto.randomUUID();localStorage.setItem('solvex_install_id',id);
+var w=null;for(var i=0;i<localStorage.length&&!w;i++){var m=/"(?:walletAddress|address)":"([1-9A-HJ-NP-Za-km-z]{32,44})"/.exec(localStorage.getItem(localStorage.key(i))||'');if(m)w=m[1]}
+fetch(c.url+'/rest/v1/sx_installs',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({install_id:id,wallet_address:w})}).then(function(r){if(r.ok||r.status===409)localStorage.setItem('solvex_install_saved','1')}).catch(function(){})}catch(e){}}
+if(on){rec();return}
+b.hidden=false;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();p=e;b.hidden=false});
-var a=/Android/i.test(navigator.userAgent),on=window.matchMedia('(display-mode: standalone)').matches;
-if(a&&!on){b.textContent='Add to Home Screen';b.hidden=false}
-b.addEventListener('click',function(){if(!p){alert('Pindutin ang ⋮ menu ng Chrome, tapos “Add to Home screen”.');return}p.prompt();p=null;b.hidden=true});
-window.addEventListener('appinstalled',function(){b.hidden=true})})();
+window.addEventListener('appinstalled',function(){b.hidden=true;rec()});
+b.addEventListener('click',function(){if(p){p.prompt();p=null;return}
+alert(/iPhone|iPad/i.test(navigator.userAgent)?'Sa Safari: Share, tapos Add to Home Screen.':'Sa Chrome: \u22ee menu, tapos Install o Add to Home screen.')})})();
 </script>
 </body>
 </html>
